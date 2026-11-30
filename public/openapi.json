@@ -2,21 +2,84 @@
   "openapi": "3.0.3",
   "info": {
     "title": "EngSoftware CRUD API",
-    "version": "1.0.0",
-    "description": "API sem estado. Valida clientes; persistência permanece no navegador."
+    "version": "2.0.0",
+    "description": "API sem estado: envie os registros locais no corpo da requisição. Persista a resposta no navegador."
   },
   "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Verificar disponibilidade",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        }
+      }
+    },
     "/api/clientes": {
       "get": {
         "summary": "Informações do serviço",
         "responses": {
           "200": {
-            "description": "Serviço disponível"
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
           }
         }
       },
       "post": {
-        "summary": "Validar e normalizar cliente",
+        "summary": "Validar cliente (compatibilidade)",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cliente"
+              },
+              "example": {
+                "nome": "Ana",
+                "email": "ana@example.com"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/criar": {
+      "post": {
+        "summary": "Criar cliente",
+        "responses": {
+          "201": {
+            "description": "Cliente criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
         "requestBody": {
           "required": true,
           "content": {
@@ -24,38 +87,581 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "nome",
-                  "email"
+                  "clientes",
+                  "dados"
                 ],
                 "properties": {
-                  "nome": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
                     "type": "string"
                   },
-                  "email": {
-                    "type": "string",
-                    "format": "email"
-                  },
-                  "telefone": {
+                  "busca": {
                     "type": "string"
                   },
                   "status": {
                     "type": "string",
                     "enum": [
                       "ativo",
-                      "inativo"
+                      "inativo",
+                      "todos"
                     ]
                   }
                 }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
               }
             }
           }
-        },
+        }
+      }
+    },
+    "/api/clientes/listar": {
+      "post": {
+        "summary": "Listar e filtrar clientes",
         "responses": {
           "200": {
-            "description": "Cliente normalizado"
+            "description": "Operação concluída"
           },
           "400": {
             "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientes"
+                ],
+                "properties": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "busca": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ativo",
+                      "inativo",
+                      "todos"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/consultar": {
+      "post": {
+        "summary": "Consultar por ID",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientes",
+                  "id"
+                ],
+                "properties": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "busca": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ativo",
+                      "inativo",
+                      "todos"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/editar": {
+      "put": {
+        "summary": "Editar cliente",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientes",
+                  "dados",
+                  "id"
+                ],
+                "properties": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "busca": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ativo",
+                      "inativo",
+                      "todos"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/excluir": {
+      "delete": {
+        "summary": "Excluir cliente",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientes",
+                  "id"
+                ],
+                "properties": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "busca": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ativo",
+                      "inativo",
+                      "todos"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/status": {
+      "patch": {
+        "summary": "Alterar status",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientes",
+                  "id",
+                  "status"
+                ],
+                "properties": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "busca": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ativo",
+                      "inativo",
+                      "todos"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/estatisticas": {
+      "post": {
+        "summary": "Calcular indicadores",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientes"
+                ],
+                "properties": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "busca": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ativo",
+                      "inativo",
+                      "todos"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/exportar": {
+      "post": {
+        "summary": "Exportar CSV",
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientes"
+                ],
+                "properties": {
+                  "clientes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Cliente"
+                    }
+                  },
+                  "dados": {
+                    "$ref": "#/components/schemas/Cliente"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "busca": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ativo",
+                      "inativo",
+                      "todos"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "clientes": [
+                  {
+                    "id": "1",
+                    "nome": "Ana",
+                    "email": "ana@example.com",
+                    "status": "ativo"
+                  }
+                ],
+                "id": "1",
+                "dados": {
+                  "nome": "Bia",
+                  "email": "bia@example.com"
+                },
+                "status": "ativo"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Cliente": {
+        "type": "object",
+        "required": [
+          "nome",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "inativo"
+            ]
           }
         }
       }
