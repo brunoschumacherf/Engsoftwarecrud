@@ -1,0 +1,16 @@
+// @vitest-environment jsdom
+import React from 'react';import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';import {test,expect,afterEach,vi} from 'vitest';import App from '../src/App.jsx';
+const ana={id:'1',nome:'Ana',email:'ana@example.com',telefone:'123',status:'ativo'},bia={id:'2',nome:'Bia',email:'bia@example.com',status:'inativo'};
+function seed(clientes=[ana,bia]){localStorage.setItem('clientes-v1',JSON.stringify(clientes));return render(<App/>)}
+function mock(body,ok=true){const f=vi.fn(async()=>({ok,json:async()=>body}));vi.stubGlobal('fetch',f);return f}
+afterEach(()=>{cleanup();localStorage.clear();vi.unstubAllGlobals()});
+test('UI-01 empty state',()=>{render(<App/>);expect(screen.getByText('Nenhum cliente encontrado.')).toBeTruthy()});
+test('UI-02 status filter',()=>{seed();fireEvent.change(screen.getByLabelText('Filtrar status'),{target:{value:'inativo'}});expect(screen.queryByText('Ana')).toBeNull();expect(screen.getByText('Bia')).toBeTruthy()});
+test('UI-03 edit fills form',()=>{seed([ana]);fireEvent.click(screen.getByText('Editar'));expect(screen.getByLabelText('Nome').value).toBe('Ana');expect(screen.getByLabelText('Telefone').value).toBe('123')});
+test('UI-04 cancel resets form',()=>{seed([ana]);fireEvent.click(screen.getByText('Editar'));fireEvent.click(screen.getByText('Cancelar'));expect(screen.getByLabelText('Nome').value).toBe('');expect(screen.getByText('Novo cliente')).toBeTruthy()});
+test('UI-05 update persists',async()=>{seed([ana]);const f=mock({clientes:[{...ana,nome:'Nova'}]});fireEvent.click(screen.getByText('Editar'));fireEvent.change(screen.getByLabelText('Nome'),{target:{value:'Nova'}});fireEvent.click(screen.getByText('Salvar cliente'));await screen.findByText('Nova');expect(f.mock.calls[0][1].method).toBe('PUT');expect(JSON.parse(localStorage.getItem('clientes-v1'))[0].nome).toBe('Nova')});
+test('UI-06 cancel deletion',()=>{seed([ana]);vi.stubGlobal('confirm',()=>false);const f=mock({clientes:[]});fireEvent.click(screen.getByText('Excluir'));expect(f).not.toHaveBeenCalled();expect(screen.getByText('Ana')).toBeTruthy()});
+test('UI-07 confirm deletion',async()=>{seed([ana]);vi.stubGlobal('confirm',()=>true);const f=mock({clientes:[]});fireEvent.click(screen.getByText('Excluir'));await screen.findByText('Nenhum cliente encontrado.');expect(f.mock.calls[0][1].method).toBe('DELETE');expect(JSON.parse(localStorage.getItem('clientes-v1'))).toEqual([])});
+test('UI-08 API error preserves data',async()=>{seed([ana]);mock({erro:'Dados inválidos'},false);fireEvent.click(screen.getByText('Editar'));fireEvent.click(screen.getByText('Salvar cliente'));await screen.findByText('Dados inválidos');expect(JSON.parse(localStorage.getItem('clientes-v1'))).toEqual([ana])});
+test('UI-09 network error',async()=>{seed([ana]);vi.stubGlobal('fetch',vi.fn(async()=>{throw Error('Sem conexão')}));fireEvent.click(screen.getByText('Editar'));fireEvent.click(screen.getByText('Salvar cliente'));await screen.findByText('Sem conexão');await waitFor(()=>expect(screen.getByText('Salvar cliente').disabled).toBe(false))});
+test('UI-10 reload persistence',()=>{const view=seed([ana]);view.unmount();render(<App/>);expect(screen.getByText('Ana')).toBeTruthy()});
