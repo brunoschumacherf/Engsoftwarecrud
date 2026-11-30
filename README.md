@@ -1,123 +1,50 @@
-# EngSoftware CRUD — Cadastro de clientes
-
-![React](https://img.shields.io/badge/React-19-087ea4) ![Vite](https://img.shields.io/badge/Vite-6-646cff) ![Vitest](https://img.shields.io/badge/Testes-Vitest-729b1b)
-
-Projeto acadêmico de Engenharia de Software dedicado à aplicação de testes automatizados e desenvolvimento orientado a testes (TDD).
-
-**Aplicação online:** [engcrud.vercel.app](https://engcrud.vercel.app)
-
-**Documentação:** [Referência técnica](DOCUMENTACAO.md) · [Relatório acadêmico](RELATORIO.md)
+# EngSoftware CRUD — Full Stack
+Projeto acadêmico de Engenharia de Software com React, Vite, Express, TDD e LocalStorage.
+**[Aplicação online](https://engcrud.vercel.app)** · **[Swagger](https://engcrud.vercel.app/swagger.html)** · [Documentação técnica](DOCUMENTACAO.md) · [Relatório](RELATORIO.md)
 
 ## Funcionalidades
-
-- Criar clientes com nome e e-mail.
-- Consultar todos os clientes cadastrados.
-- Editar registros existentes.
-- Excluir registros mediante confirmação.
-- Validar campos obrigatórios e formato de e-mail.
-- Manter os dados após recarregar a página.
-
-## Tecnologias
-
-| Tecnologia | Responsabilidade |
-| --- | --- |
-| React 19 | Componentes e estado da interface |
-| Vite 6 | Desenvolvimento e build |
-| JavaScript ES Modules | Regras de negócio |
-| LocalStorage | Persistência local |
-| Vitest | Testes automatizados |
-| React Testing Library | Interações com a interface |
-| jsdom | Ambiente simulado de navegador |
-| JSDoc | Documentação do código |
+Cadastro, consulta, edição, exclusão, telefone, status ativo/inativo, busca por nome/e-mail/telefone, filtros, indicadores e exportação CSV dos resultados filtrados.
 
 ## Arquitetura
-
 ```mermaid
 flowchart LR
- U[Usuário] --> A[App.jsx]
- A --> C[CRUD]
- C --> S[LocalStorage]
- T[Testes unitários] --> C
- I[Testes de interface] --> A
+ U[Usuário] --> R[React]
+ R --> E[Express API]
+ E --> R
+ R --> C[Classe CRUD]
+ C --> L[LocalStorage]
 ```
+O backend valida e normaliza os dados enviados na criação e edição. A persistência e as demais operações CRUD permanecem no navegador. Não existe banco de dados ou armazenamento de clientes no servidor.
 
-A interface delega as operações à classe CRUD, que recebe uma implementação de armazenamento. Em produção utiliza o LocalStorage; nos testes unitários utiliza um objeto em memória. Não há backend ou banco de dados.
-
-## Estrutura
-
-```text
-src/
-  App.jsx        # Interface e estado
-  main.jsx       # Inicialização React
-  crud.mjs       # Regras e persistência
-  style.css      # Estilos
-test/
-  crud.test.mjs  # Testes unitários
-  app.test.jsx   # Teste de interface
-README.md
-DOCUMENTACAO.md
-RELATORIO.md
-package.json
-```
-
-## Executar localmente
-
-Requisitos: Node.js 22 ou superior e npm.
-
+## Execução
+Node.js 22+.
 ```bash
 git clone https://github.com/brunoschumacherf/Engsoftwarecrud.git
 cd Engsoftwarecrud
 npm install
 npm run dev
 ```
+Vite integra o Express no ambiente de desenvolvimento. Na Vercel, api/clientes.js é uma função serverless.
 
-Acesse o endereço exibido pelo Vite.
+## API REST
+| Método | Rota | Finalidade |
+| --- | --- | --- |
+| GET | /api/clientes | Informações do serviço |
+| POST | /api/clientes | Validação e normalização |
+A API não mantém registros. Swagger UI está em /swagger.html e o contrato OpenAPI em /openapi.json.
 
-## Metodologia TDD
-
-O histórico Git registra testes antes dos respectivos módulos de implementação. A metodologia segue três etapas:
-
-1. **Red:** escrever um teste que descreva um comportamento ainda não implementado.
-2. **Green:** implementar o comportamento necessário para satisfazer o teste.
-3. **Refactor:** melhorar a organização do código preservando o comportamento, com os testes como proteção contra regressões.
-
-A separação da camada CRUD e da interface favorece esse processo.
-
-## Testes automatizados
-
+## Testes e TDD
 ```bash
 npm test
 ```
+Vitest executa 11 cenários definidos: sete unitários do CRUD, dois de interface e dois de validação do backend. O histórico registra testes antes dos módulos correspondentes. Red define comportamento, Green implementa e Refactor melhora a estrutura mantendo o comportamento.
 
-| Cenário | Resultado esperado |
-| --- | --- |
-| Lista inicial | Lista vazia |
-| Cadastro | Registro inserido e consultável |
-| Edição | Nome atualizado |
-| Exclusão | Registro removido |
-| Validação | Dados inválidos rejeitados |
-| Persistência | Dados acessíveis em nova instância |
-| ID inexistente | Exclusão rejeitada |
-| Interface | Cliente exibido após envio do formulário |
-
-## Documentação do código
-
+## Documentação e build
 ```bash
 npm run docs
-```
-
-Abra o arquivo gerado `docs/index.html`. A documentação descreve a classe CRUD, parâmetros e retornos. Consulte também a [referência técnica](DOCUMENTACAO.md) diretamente no GitHub.
-
-**Por que não Swagger?** Swagger/OpenAPI documenta contratos de APIs HTTP. Esta aplicação executa suas operações diretamente no navegador e não possui endpoints REST. JSDoc é a alternativa apropriada para documentar sua API JavaScript interna.
-
-## Build e publicação
-
-```bash
 npm run build
 ```
+Abra docs/index.html para JSDoc. O build está em dist/. Consulte DOCUMENTACAO.md para detalhes.
 
-O Vite gera os arquivos estáticos em `dist/`, adequados à publicação na Vercel.
-
-## Persistência e limitações
-
-A chave `clientes-v1` armazena uma lista JSON no LocalStorage. Os registros permanecem no navegador e na origem utilizados, não são sincronizados e podem ser removidos ao limpar os dados do site. Utilize informações fictícias para demonstração.
+## Limitações
+Dados locais não são sincronizados. A validação envia nome, e-mail, telefone e status ao backend; utilize dados fictícios. Limpar dados do navegador remove os registros.
