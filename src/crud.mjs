@@ -7,7 +7,7 @@ export class CRUD {
  /** @private @param {Array} lista */
  salvar(lista){this.storage.setItem(this.key,JSON.stringify(lista));}
  /** @private @param {{nome:string,email:string}} dados */
- validar(dados){const nome=dados.nome.trim(),email=dados.email.trim();if(!nome||!/^\S+@\S+\.\S+$/.test(email))throw Error('Informe nome e e-mail válido.');return {nome,email};}
+ validar(dados){const nome=dados.nome.trim(),email=dados.email.trim();if(!nome||!/^\S+@\S+\.\S+$/.test(email))throw Error('Informe nome e e-mail válido.');const telefone=String(dados.telefone??'').trim(),status=dados.status??'ativo';if(!['ativo','inativo'].includes(status))throw Error('Status inválido.');return {nome,email,telefone,status};}
  /** @param {{nome:string,email:string}} dados @returns {Object} Cliente criado. */
  criar(dados){const cliente={id:globalThis.crypto.randomUUID(),...this.validar(dados)};this.salvar([...this.listar(),cliente]);return cliente;}
  /** @param {string} id @param {{nome:string,email:string}} dados */
