@@ -1,0 +1,11 @@
+import {test,expect} from 'vitest';import {processar} from '../api/clientes.js';
+const dados={nome:'Ana',email:'ana@example.com'},clientes=[{id:'1',...dados}];
+test('creates customer',()=>expect(processar('criar',{clientes,dados}).clientes).toHaveLength(2));
+test('filters customers',()=>expect(processar('listar',{clientes,busca:'xyz'}).clientes).toEqual([]));
+test('finds customer',()=>expect(processar('consultar',{clientes,id:'1'}).cliente.nome).toBe('Ana'));
+test('updates customer',()=>expect(processar('editar',{clientes,id:'1',dados:{...dados,nome:'Bia'}}).cliente.nome).toBe('Bia'));
+test('deletes customer',()=>expect(processar('excluir',{clientes,id:'1'}).clientes).toEqual([]));
+test('changes status',()=>expect(processar('status',{clientes,id:'1',status:'inativo'}).cliente.status).toBe('inativo'));
+test('calculates statistics',()=>expect(processar('estatisticas',{clientes})).toEqual({total:1,ativos:1,inativos:0}));
+test('exports CSV',()=>expect(processar('exportar',{clientes}).csv).toContain('ana@example.com'));
+test('rejects unknown ID',()=>expect(()=>processar('consultar',{clientes,id:'x'})).toThrow());
