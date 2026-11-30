@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/clientes/:path*",
+      "destination": "/api/clientes"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/clientes"
+    }
+  ]
+}
