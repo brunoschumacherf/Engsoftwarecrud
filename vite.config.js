@@ -1,0 +1,2 @@
+import {defineConfig} from 'vite';import app from './api/clientes.js';
+export default defineConfig({plugins:[{name:'local-api',configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url?.split('?')[0]==='/api/clientes')app(req,res);else next()})}}]});
