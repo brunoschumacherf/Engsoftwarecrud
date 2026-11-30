@@ -18,8 +18,10 @@ Swagger UI: /swagger.html. Contrato: /openapi.json.
 | editar(id,dados) | Atualiza registro existente |
 | excluir(id) | Remove registro existente |
 ## Interface
-O formulário chama POST antes de persistir. Busca e filtros operam sobre registros locais. Indicadores contam todos os registros. CSV exporta a seleção filtrada com escape de aspas e proteção básica contra fórmulas.
+O formulário chama POST /api/clientes/criar ou PUT /api/clientes/editar; exclusão chama DELETE /api/clientes/excluir. A lista retornada é persistida localmente. Busca e filtros operam sobre registros locais. Indicadores contam todos os registros. CSV exporta a seleção filtrada com escape de aspas e proteção básica contra fórmulas.
 ## Testes
 npm test executa Vitest, com armazenamento em memória, jsdom e mock de fetch na interface. Os testes do backend verificam diretamente a função de validação.
 ## JSDoc
 npm run docs gera docs/index.html.
+## Operações adicionais
+Consulte /swagger.html para os 11 métodos e rotas. Os endpoints de operações recebem {clientes: [...], id, dados, status, busca}, conforme a ação. O servidor retorna a lista modificada, o registro consultado, indicadores ou CSV. Nenhum estado é mantido entre requisições.
