@@ -1,4 +1,4 @@
-import {test} from 'node:test'; import assert from 'node:assert/strict'; import {CRUD} from '../src/crud.mjs';
+import {test} from 'vitest'; import assert from 'node:assert/strict'; import {CRUD} from '../src/crud.mjs';
 function setup(){const m=new Map(); const s={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}; return [new CRUD(s),s];}
 const data={nome:'Ana',email:'ana@example.com'};
 test('lista vazia',()=>assert.deepEqual(setup()[0].listar(),[]));
