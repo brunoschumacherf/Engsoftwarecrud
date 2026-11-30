@@ -48,7 +48,7 @@ A API não mantém registros. Swagger UI está em /swagger.html e o contrato Ope
 ```bash
 npm test
 ```
-Vitest executa 20 cenários definidos: sete unitários do CRUD, dois de interface, dois de validação e nove de operações do backend. O histórico registra testes antes dos módulos correspondentes. Red define comportamento, Green implementa e Refactor melhora a estrutura mantendo o comportamento.
+A suíte contém 74 cenários definidos: 20 originais e 54 adicionais (20 integração HTTP, 18 regras e casos-limite, 10 interface e 6 armazenamento). Consulte o [catálogo BDD de cenários](CENARIOS_DE_TESTE.md). O histórico registra testes antes dos módulos correspondentes. Red define comportamento, Green implementa e Refactor melhora a estrutura mantendo o comportamento.
 
 ## Documentação e build
 ```bash
