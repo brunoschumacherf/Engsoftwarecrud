@@ -1,0 +1,25 @@
+import {beforeAll,afterAll,test,expect} from 'vitest';import app from '../api/clientes.js';
+let server,base;const dados={nome:'Ana',email:'ana@example.com'},clientes=[{id:'1',...dados}];
+beforeAll(async()=>{await new Promise((resolve,reject)=>{server=app.listen(0,'127.0.0.1',resolve);server.once('error',reject)});base='http://127.0.0.1:'+server.address().port+'/api/'});
+afterAll(async()=>{if(server)await new Promise((resolve,reject)=>server.close(e=>e?reject(e):resolve()))});
+async function request(method,path,data){const res=await fetch(base+path,{method,headers:{'Content-Type':'application/json'},...(data===undefined?{}:{body:JSON.stringify(data)})});return {res,body:await res.json()}}
+test('HTTP-01 serviço disponível',async()=>{const {res,body}=await request('GET','health',undefined);expect(res.status).toBe(200);expect(body.status).toBe('ok')});
+test('HTTP-02 informações do serviço',async()=>{const {res,body}=await request('GET','clientes',undefined);expect(res.status).toBe(200);expect(body.persistencia).toBe('localStorage')});
+test('HTTP-03 validação válida',async()=>{const {res,body}=await request('POST','clientes',dados);expect(res.status).toBe(200);expect(body.nome).toBe('Ana')});
+test('HTTP-04 validação inválida',async()=>{const {res,body}=await request('POST','clientes',{nome:'',email:'x'});expect(res.status).toBe(400);expect(body.erro).toBeTruthy()});
+test('HTTP-05 criação',async()=>{const {res,body}=await request('POST','clientes/criar',{clientes:[],dados});expect(res.status).toBe(201);expect(body.clientes).toHaveLength(1);expect(body.cliente.id).toBeTruthy()});
+test('HTTP-06 busca sem distinção de maiúsculas',async()=>{const {res,body}=await request('POST','clientes/listar',{clientes,busca:'ANA'});expect(res.status).toBe(200);expect(body.clientes).toHaveLength(1)});
+test('HTTP-07 consulta por ID',async()=>{const {res,body}=await request('POST','clientes/consultar',{clientes,id:'1'});expect(res.status).toBe(200);expect(body.cliente.nome).toBe('Ana')});
+test('HTTP-08 edição',async()=>{const {res,body}=await request('PUT','clientes/editar',{clientes,id:'1',dados:{...dados,nome:'Bia'}});expect(res.status).toBe(200);expect(body.cliente.nome).toBe('Bia')});
+test('HTTP-09 exclusão',async()=>{const {res,body}=await request('DELETE','clientes/excluir',{clientes,id:'1'});expect(res.status).toBe(200);expect(body.clientes).toEqual([])});
+test('HTTP-10 alteração de status',async()=>{const {res,body}=await request('PATCH','clientes/status',{clientes,id:'1',status:'inativo'});expect(res.status).toBe(200);expect(body.cliente.status).toBe('inativo')});
+test('HTTP-11 indicadores',async()=>{const {res,body}=await request('POST','clientes/estatisticas',{clientes});expect(res.status).toBe(200);expect(body).toEqual({total:1,ativos:1,inativos:0})});
+test('HTTP-12 CSV',async()=>{const {res,body}=await request('POST','clientes/exportar',{clientes});expect(res.status).toBe(200);expect(body.csv).toContain('ana@example.com')});
+test('HTTP-13 ID inexistente',async()=>{const {res,body}=await request('POST','clientes/consultar',{clientes,id:'x'});expect(res.status).toBe(404);expect(body.erro).toBeTruthy()});
+test('HTTP-14 lista inválida',async()=>{const {res,body}=await request('POST','clientes/listar',{clientes:null});expect(res.status).toBe(400);expect(body.erro).toBeTruthy()});
+test('HTTP-15 status inválido',async()=>{const {res,body}=await request('PATCH','clientes/status',{clientes,id:'1',status:'x'});expect(res.status).toBe(400);expect(body.erro).toBeTruthy()});
+test('HTTP-16 edição inexistente',async()=>{const {res,body}=await request('PUT','clientes/editar',{clientes,id:'x',dados});expect(res.status).toBe(404);expect(body.erro).toBeTruthy()});
+test('HTTP-17 exclusão inexistente',async()=>{const {res,body}=await request('DELETE','clientes/excluir',{clientes,id:'x'});expect(res.status).toBe(404);expect(body.erro).toBeTruthy()});
+test('HTTP-18 criação inválida',async()=>{const {res,body}=await request('POST','clientes/criar',{clientes:[],dados:{nome:'',email:'x'}});expect(res.status).toBe(400);expect(body.erro).toBeTruthy()});
+test('HTTP-19 stateless requests',async()=>{await request('POST','clientes/criar',{clientes:[],dados});const {body}=await request('POST','clientes/listar',{clientes:[]});expect(body.clientes).toEqual([])});
+test('HTTP-20 cache prevention',async()=>{const {res}=await request('GET','health');expect(res.headers.get('cache-control')).toBe('no-store')});
