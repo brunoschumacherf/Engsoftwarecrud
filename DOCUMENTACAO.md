@@ -1,49 +1,25 @@
 # Documentação técnica
-
-## Modelo de dados
-
-Cada cliente possui identificador UUID, nome e e-mail.
-
+## Arquitetura
+React gerencia formulário, busca, filtros e indicadores. Express valida e normaliza entradas por HTTP. A classe CRUD persiste no LocalStorage, chave clientes-v1.
+## Modelo
+Cliente: id (UUID), nome, email, telefone opcional e status ativo/inativo. Registros antigos sem status são tratados como ativos na interface.
+## API
+GET /api/clientes retorna informações do serviço. POST /api/clientes recebe JSON com nome, email, telefone e status. Retorna 200 com dados normalizados ou 400 com erro de validação. Não cria registros no servidor.
 ```json
-{"id":"d9428888-122b-4a2e-b2d4-77b8011be900","nome":"Ana","email":"ana@example.com"}
+{"nome":"Ana","email":"ana@example.com","telefone":"71999999999","status":"ativo"}
 ```
-
-## Referência da classe CRUD
-
-Importação: `import { CRUD } from './src/crud.mjs'`.
-
-| Método | Parâmetros | Retorno | Comportamento |
-| --- | --- | --- | --- |
-| constructor | storage | instância CRUD | Configura armazenamento e chave clientes-v1 |
-| listar | nenhum | Array de clientes | Lê JSON; retorna lista vazia quando não há registros |
-| criar | objeto com nome e email | cliente | Valida, gera UUID e persiste |
-| editar | id, objeto com nome e email | undefined | Localiza, valida e substitui registro |
-| excluir | id | undefined | Remove registro existente |
-
-Os métodos internos salvar e validar concentram a serialização e a validação. Campos são normalizados com trim. Dados inválidos geram erro; edição ou exclusão com ID inexistente gera erro.
-
-## Exemplo de uso
-
-```javascript
-const crud = new CRUD(localStorage);
-const cliente = crud.criar({ nome: 'Ana', email: 'ana@example.com' });
-console.log(crud.listar());
-crud.editar(cliente.id, { nome: 'Ana Silva', email: 'ana@example.com' });
-crud.excluir(cliente.id);
-```
-
-## Fluxo da interface
-
-App.jsx inicializa a classe CRUD e carrega os registros. O formulário utiliza estados controlados do React. Ao salvar, a interface escolhe criar ou editar, atualiza a lista e limpa o formulário. A exclusão exige confirmação. Erros das operações são mostrados em uma região de alerta.
-
-## Armazenamento
-
-A interface de armazenamento requer getItem e setItem. A implementação real é LocalStorage; a implementação de teste usa Map. A chave utilizada é clientes-v1. Para inspecionar os dados no navegador, abra DevTools > Application > Local Storage e selecione a origem da aplicação.
-
-## Referência gerada
-
-Execute npm install e npm run docs. Abra docs/index.html. Não existem rotas HTTP de CRUD a serem descritas por Swagger/OpenAPI.
-
-## Testabilidade
-
-Os testes unitários isolam a classe com armazenamento em memória. O teste de interface utiliza jsdom, React Testing Library e eventos de preenchimento e envio. Execute npm test para reproduzir os cenários.
+Swagger UI: /swagger.html. Contrato: /openapi.json.
+## Classe CRUD
+| Método | Finalidade |
+| --- | --- |
+| constructor(storage) | Injeta armazenamento |
+| listar() | Retorna registros |
+| criar(dados) | Valida, gera UUID e persiste |
+| editar(id,dados) | Atualiza registro existente |
+| excluir(id) | Remove registro existente |
+## Interface
+O formulário chama POST antes de persistir. Busca e filtros operam sobre registros locais. Indicadores contam todos os registros. CSV exporta a seleção filtrada com escape de aspas e proteção básica contra fórmulas.
+## Testes
+npm test executa Vitest, com armazenamento em memória, jsdom e mock de fetch na interface. Os testes do backend verificam diretamente a função de validação.
+## JSDoc
+npm run docs gera docs/index.html.
