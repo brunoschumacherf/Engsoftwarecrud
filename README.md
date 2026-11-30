@@ -14,7 +14,7 @@ flowchart LR
  R --> C[Classe CRUD]
  C --> L[LocalStorage]
 ```
-O backend valida e normaliza os dados enviados na criação e edição. A persistência e as demais operações CRUD permanecem no navegador. Não existe banco de dados ou armazenamento de clientes no servidor.
+O backend processa operações CRUD sem estado; o frontend persiste as listas retornadas no LocalStorage. Não existe banco de dados ou armazenamento de clientes no servidor.
 
 ## Execução
 Node.js 22+.
@@ -31,13 +31,24 @@ Vite integra o Express no ambiente de desenvolvimento. Na Vercel, api/clientes.j
 | --- | --- | --- |
 | GET | /api/clientes | Informações do serviço |
 | POST | /api/clientes | Validação e normalização |
+| GET | /api/health | Saúde do serviço |
+| POST | /api/clientes/criar | Criar |
+| POST | /api/clientes/listar | Listar e filtrar |
+| POST | /api/clientes/consultar | Consultar ID |
+| PUT | /api/clientes/editar | Editar |
+| DELETE | /api/clientes/excluir | Excluir |
+| PATCH | /api/clientes/status | Alterar status |
+| POST | /api/clientes/estatisticas | Indicadores |
+| POST | /api/clientes/exportar | CSV |
+
+As operações recebem a lista local em `clientes`, e conforme a operação, `id`, `dados`, `busca` ou `status`. O frontend usa criação, edição e exclusão remotas; busca, indicadores e exportação continuam disponíveis localmente.
 A API não mantém registros. Swagger UI está em /swagger.html e o contrato OpenAPI em /openapi.json.
 
 ## Testes e TDD
 ```bash
 npm test
 ```
-Vitest executa 11 cenários definidos: sete unitários do CRUD, dois de interface e dois de validação do backend. O histórico registra testes antes dos módulos correspondentes. Red define comportamento, Green implementa e Refactor melhora a estrutura mantendo o comportamento.
+Vitest executa 20 cenários definidos: sete unitários do CRUD, dois de interface, dois de validação e nove de operações do backend. O histórico registra testes antes dos módulos correspondentes. Red define comportamento, Green implementa e Refactor melhora a estrutura mantendo o comportamento.
 
 ## Documentação e build
 ```bash
