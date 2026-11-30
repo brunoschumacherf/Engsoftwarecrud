@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
-import React from 'react';import {render,screen,fireEvent,cleanup} from '@testing-library/react';import {test,expect,afterEach} from 'vitest';import App from '../src/App.jsx';
-afterEach(()=>{cleanup();localStorage.clear()});
-test('cadastra e exibe cliente',()=>{render(<App/>);fireEvent.change(screen.getByLabelText('Nome'),{target:{value:'Ana'}});fireEvent.change(screen.getByLabelText('E-mail'),{target:{value:'ana@example.com'}});fireEvent.click(screen.getByText('Salvar cliente'));expect(screen.getByText('Ana')).toBeTruthy();});
+import React from 'react';import {render,screen,fireEvent,cleanup} from '@testing-library/react';import {test,expect,afterEach,vi} from 'vitest';import App from '../src/App.jsx';
+afterEach(()=>{cleanup();localStorage.clear();vi.unstubAllGlobals()});
+test('cadastra e exibe cliente',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({nome:'Ana',email:'ana@example.com',telefone:'',status:'ativo'})})));render(<App/>);fireEvent.change(screen.getByLabelText('Nome'),{target:{value:'Ana'}});fireEvent.change(screen.getByLabelText('E-mail'),{target:{value:'ana@example.com'}});fireEvent.click(screen.getByText('Salvar cliente'));expect(await screen.findByText('Ana')).toBeTruthy();});
+test('filtra clientes por nome',()=>{localStorage.setItem('clientes-v1',JSON.stringify([{id:'1',nome:'Ana',email:'ana@example.com'},{id:'2',nome:'Bia',email:'bia@example.com'}]));render(<App/>);fireEvent.change(screen.getByLabelText('Buscar'),{target:{value:'Ana'}});expect(screen.queryByText('Bia')).toBeNull();expect(screen.getByText('Ana')).toBeTruthy();});
