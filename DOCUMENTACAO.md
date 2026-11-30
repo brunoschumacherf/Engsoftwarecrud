@@ -25,3 +25,5 @@ npm test executa Vitest, com armazenamento em memória, jsdom e mock de fetch na
 npm run docs gera docs/index.html.
 ## Operações adicionais
 Consulte /swagger.html para os 11 métodos e rotas. Os endpoints de operações recebem {clientes: [...], id, dados, status, busca}, conforme a ação. O servidor retorna a lista modificada, o registro consultado, indicadores ou CSV. Nenhum estado é mantido entre requisições.
+## Catálogo de testes
+Consulte [CENARIOS_DE_TESTE.md](CENARIOS_DE_TESTE.md) para os 74 cenários definidos e comandos de execução por suíte.
