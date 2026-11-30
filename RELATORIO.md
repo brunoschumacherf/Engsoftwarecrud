@@ -8,7 +8,7 @@ O sistema implementa CRUD de clientes, telefone, status, busca, filtros, indicad
 ## 4. Aplicação da metodologia
 O histórico registra testes antes da implementação dos módulos correspondentes. A camada CRUD recebe armazenamento injetável, facilitando testes isolados. A validação do backend é uma função exportada, testável independentemente do HTTP. A interface utiliza mock de fetch para simular respostas.
 ## 5. Estratégia de testes
-São definidos vinte cenários: lista vazia, cadastro, edição, exclusão, validação, persistência, ID inexistente, cadastro pela interface, busca, normalização no backend e rejeição de status inválido. Nove testes adicionais verificam as operações do backend. Execute npm test para reproduzir.
+A suíte contém 74 cenários definidos: 20 originais e 54 adicionais, abrangendo integração HTTP, regras de negócio, interface e armazenamento. O catálogo CENARIOS_DE_TESTE.md descreve entradas e resultados esperados no formato BDD. Execute npm test para reproduzir.
 ## 6. Documentação
 README descreve execução e arquitetura; DOCUMENTACAO.md detalha os módulos; npm run docs gera JSDoc; /swagger.html apresenta o contrato REST. Aplicação: https://engcrud.vercel.app.
 ## 7. Conclusão
